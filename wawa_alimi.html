@@ -292,6 +292,14 @@ body{font-family:'Noto Sans KR',sans-serif;background:#1e1e2e;display:flex;flex-
         <div><span class="lbl">🎨 색상</span>
           <input type="color" id="c-theme" value="#FF6B1A" style="width:40px;height:33px;border:none;border-radius:8px;cursor:pointer;display:block;" oninput="applyTheme(this.value);saveAll()"></div>
       </div>
+      <div style="margin-bottom:7px;"><span class="lbl">학원 이름</span>
+        <input id="c-brand" class="inp" value="wawa. W+. 글로리드" style="width:100%;" oninput="applyBrand();saveAll()"></div>
+      <div style="display:flex;gap:8px;margin-bottom:7px;">
+        <div style="flex:1;"><span class="lbl">지점명</span>
+          <input id="c-branch" class="inp" placeholder="예) 00점" style="width:100%;" oninput="applyBrand();saveAll()"></div>
+        <div style="flex:1.4;"><span class="lbl">전화번호</span>
+          <input id="c-tel" class="inp" placeholder="예) 031)000-000" style="width:100%;" oninput="applyBrand();saveAll()"></div>
+      </div>
       <div style="margin-bottom:7px;"><span class="lbl">헤더 부제 (예: 따뜻하고 책임감 넘치는)</span>
         <input id="c-hsub" class="inp" value="따뜻하고 책임감 넘치는" style="width:100%;"
           oninput="$('s-hsub').textContent=this.value;saveAll()"></div>
@@ -382,8 +390,8 @@ body{font-family:'Noto Sans KR',sans-serif;background:#1e1e2e;display:flex;flex-
     <div class="slide" id="main-slide">
       <div class="s-header">
         <div class="h-top">
-          <div class="h-brand">wawa. W+. 글로리드</div>
-          <div class="h-tel">수지점 031 297 7001</div>
+          <div class="h-brand" id="s-brand">wawa. W+. 글로리드</div>
+          <div class="h-tel" id="s-tel">00점 031)000-000</div>
         </div>
         <div class="h-main-row">
           <div>
@@ -460,9 +468,9 @@ body{font-family:'Noto Sans KR',sans-serif;background:#1e1e2e;display:flex;flex-
       <div class="s-footer">
         <div class="s-footer-note" id="s-note">* 상기 일정은 학원 사정에 따라 변경될 수 있습니다.</div>
         <div class="s-footer-brand">
-          <span>wawa. W+. 글로리드</span>
+          <span id="s-fbrand">wawa. W+. 글로리드</span>
           <span style="color:rgba(255,255,255,.4);">|</span>
-          <span>수지점 031 297 7001</span>
+          <span id="s-ftel">00점 031)000-000</span>
         </div>
       </div>
     </div>
@@ -524,8 +532,12 @@ body{font-family:'Noto Sans KR',sans-serif;background:#1e1e2e;display:flex;flex-
         <input id="n-note" class="inp" value="* 문의사항은 담당 선생님께 연락 주세요." style="width:100%;" oninput="renderNotice();saveAll()"></div>
       <div style="margin-bottom:7px;"><span class="lbl">학원 이름</span>
         <input id="n-brand" class="inp" value="wawa. W+. 글로리드" style="width:100%;" oninput="renderNotice();saveAll()"></div>
-      <div style="margin-bottom:7px;"><span class="lbl">전화번호</span>
-        <input id="n-tel" class="inp" value="수지점 031 297 7001" style="width:100%;" oninput="renderNotice();saveAll()"></div>
+      <div style="display:flex;gap:8px;margin-bottom:7px;">
+        <div style="flex:1;"><span class="lbl">지점명</span>
+          <input id="n-branch" class="inp" placeholder="예) 00점" style="width:100%;" oninput="renderNotice();saveAll()"></div>
+        <div style="flex:1.4;"><span class="lbl">전화번호</span>
+          <input id="n-tel" class="inp" placeholder="예) 031)000-000" style="width:100%;" oninput="renderNotice();saveAll()"></div>
+      </div>
     </div>
   </div>
 
@@ -542,7 +554,7 @@ body{font-family:'Noto Sans KR',sans-serif;background:#1e1e2e;display:flex;flex-
         <div class="ns-ft-brand" id="ns-ft-brand">
           <span id="ns-brand-txt">wawa. W+. 글로리드</span>
           <span style="margin:0 4px;opacity:.5;">|</span>
-          <span id="ns-tel-txt">수지점 031 297 7001</span>
+          <span id="ns-tel-txt">00점 031)000-000</span>
         </div>
       </div>
     </div>
@@ -611,16 +623,27 @@ let nItems=[
 // ════════════════════════════════
 //  localStorage 저장 / 불러오기
 // ════════════════════════════════
-const STORE_KEY = 'wawa_alimi_v1';
+const STORE_KEY = 'wawa_alimi_branch_v1';
 
+function telText(bId,tId){
+  const b=$(bId)?$(bId).value.trim():'', t=$(tId)?$(tId).value.trim():'';
+  return (b||'00점')+' '+(t||'031)000-000');
+}
+function applyBrand(){
+  const brand=($('c-brand').value.trim())||'wawa. W+. 글로리드';
+  const tel=telText('c-branch','c-tel');
+  $('s-brand').textContent=brand; $('s-fbrand').textContent=brand;
+  $('s-tel').textContent=tel;     $('s-ftel').textContent=tel;
+}
 function saveAll(){
   try{
     document.querySelectorAll('#s-naesin .naesin-txt').forEach((el,i)=>{ if(naesin[i]!==undefined) naesin[i]=el.textContent; });
     document.querySelectorAll('#s-rules  .rules-txt' ).forEach((el,i)=>{ if(rules[i] !==undefined) rules[i] =el.textContent; });
     if(curYM) monthStore[curYM]={evts:evts,customHols:customHols,holInput:$('hol-input')?$('hol-input').value:''};
     const data={
-      brand:  $('c-brand')?$('c-brand').value:'',
-      tel:    $('c-tel')?$('c-tel').value:'',
+      brand:  $('c-brand').value,
+      branch: $('c-branch').value,
+      tel:    $('c-tel').value,
       hsub:   $('c-hsub').value,  htitle: $('c-htitle').value,
       note:   $('c-note').value,  theme:  $('c-theme').value,
       year:   $('c-year').value,  month:  $('c-month').value,
@@ -632,6 +655,7 @@ function saveAll(){
       nTitle:$('n-title').value,   nColor:$('n-color').value,
       nSub:  $('n-sub').value,     nNote: $('n-note').value,
       nBrand:$('n-brand')?$('n-brand').value:'',
+      nBranch:$('n-branch')?$('n-branch').value:'',
       nTel:  $('n-tel')?$('n-tel').value:'',
       nStyle:$('n-style')?$('n-style').value:'A',
       nTitleSz:$('n-title-sz').value,
@@ -647,8 +671,10 @@ function loadAll(){
     const raw=localStorage.getItem(STORE_KEY);
     if(!raw) return;
     const d=JSON.parse(raw);
-    if(d.brand  && $('c-brand'))  $('c-brand').value =d.brand;
-    if(d.tel    && $('c-tel'))    $('c-tel').value   =d.tel;
+    if(d.brand  !== undefined) $('c-brand').value =d.brand;
+    if(d.branch !== undefined) $('c-branch').value=d.branch;
+    if(d.tel    !== undefined) $('c-tel').value   =d.tel;
+    applyBrand();
     if(d.hsub)   { $('c-hsub').value =d.hsub;  $('s-hsub').textContent =d.hsub;  }
     if(d.htitle) { $('c-htitle').value=d.htitle; $('s-htitle').textContent=d.htitle; }
     if(d.note)   { $('c-note').value =d.note;  $('s-note').textContent =d.note;  }
@@ -672,13 +698,12 @@ function loadAll(){
     if(d.nColor)  $('n-color').value =d.nColor;
     if(d.nSub)    $('n-sub').value   =d.nSub;
     if(d.nNote)   $('n-note').value  =d.nNote;
-    if(d.nBrand && $('n-brand')) { $('n-brand').value=d.nBrand; $('ns-brand-txt').textContent=d.nBrand; }
-    if(d.nTel   && $('n-tel'))   { $('n-tel').value  =d.nTel;   $('ns-tel-txt').textContent  =d.nTel;   }
+    if(d.nBrand !== undefined && $('n-brand'))  $('n-brand').value =d.nBrand;
+    if(d.nBranch!== undefined && $('n-branch')) $('n-branch').value=d.nBranch;
+    if(d.nTel   !== undefined && $('n-tel'))    $('n-tel').value   =d.nTel;
     if(d.nTitleSz){ $('n-title-sz').value=d.nTitleSz; $('n-tsz-v').textContent=d.nTitleSz+'px'; }
     if(d.nDateSz) { $('n-date-sz').value =d.nDateSz;  $('n-dsz-v').textContent=d.nDateSz +'px'; }
     if(d.nBodySz) { $('n-body-sz').value =d.nBodySz;  $('n-bsz-v').textContent=d.nBodySz +'px'; }
-    if(d.brand)  { if($('s-brand')) $('s-brand').textContent=d.brand; if($('s-fbrand')) $('s-fbrand').textContent=d.brand; }
-    if(d.tel)    { if($('s-tel'))   $('s-tel').textContent  =d.tel;   if($('s-ftel'))   $('s-ftel').textContent  =d.tel;   }
   }catch(e){ console.error('loadAll 오류:',e); }
 }
 
@@ -889,8 +914,8 @@ function renderNotice(){
       rows+=`<div class="blk"><span class="chip" style="font-size:${px(14*ds)}">${d}</span><div class="tx" style="font-size:${px(base.x*bs)}">${c}</div></div>`;
     }
   });
-  const brand=$('n-brand')?$('n-brand').value:'wawa. W+. 글로리드';
-  const tel=$('n-tel')?$('n-tel').value:'수지점 031 297 7001';
+  const brand=($('n-brand')&&$('n-brand').value.trim())||'wawa. W+. 글로리드';
+  const tel=telText('n-branch','n-tel');
   slide.innerHTML=`<div class="nh"><h1 id="ns-title" style="font-size:${px(base.t*ts)}">${esc($('n-title').value)}</h1><p id="ns-sub">${esc($('n-sub').value)}</p></div>`
     +`<div class="nb" id="ns-body">${rows}</div>`
     +`<div class="nf" id="ns-ft"><div class="nn" id="ns-note">${esc($('n-note').value)}</div><div class="nbr" id="ns-ft-brand"><span id="ns-brand-txt">${esc(brand)}</span> &nbsp;|&nbsp; <span id="ns-tel-txt">${esc(tel)}</span></div></div>`;
